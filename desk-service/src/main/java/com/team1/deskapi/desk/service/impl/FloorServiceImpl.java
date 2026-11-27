@@ -91,11 +91,11 @@ public class FloorServiceImpl implements FloorService {
         }
 
         floor.deactivate();
-        floorRepository.saveAndFlush(floor);
+        floorRepository.flush();
 
         List<Desk> desks = deskRepository.findAllByFloorIdAndStatus(floorId, DeskStatus.ACTIVE);
         desks.forEach(Desk::deactivate);
-        deskRepository.saveAllAndFlush(desks);
+        deskRepository.flush();
 
         LocalDate today = LocalDate.now(clock);
         Instant now = Instant.now(clock);
@@ -121,7 +121,7 @@ public class FloorServiceImpl implements FloorService {
             throw new ConflictException("Floor is already active");
         }
         floor.activate();
-        reservationRepository.flush();
+        floorRepository.flush();
         return floorMapper.toFloorResponse(floor);
     }
 

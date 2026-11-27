@@ -33,6 +33,10 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DeskServiceImpl implements DeskService {
 
+    private static final String FLOOR_NOT_FOUND = "Floor not found";
+    private static final String DESK_NOT_FOUND = "Desk not found";
+    private static final String DESK_EXISTS_ON_FLOOR = "Desk with that number already exists on that floor";
+
     private final DeskRepository deskRepository;
     private final DeskMapper deskMapper;
     private final FloorRepository floorRepository;
@@ -103,11 +107,12 @@ public class DeskServiceImpl implements DeskService {
     @Transactional
     public DeskResponse activateDesk(UUID deskId) {
         Desk desk = ensureDeskExists(deskId);
-        ensureFloorExistsAndIsActive(desk.getFloor().getId());
 
         if (desk.isActive()) {
             throw new ConflictException("Desk is already active");
         }
+
+        ensureFloorExistsAndIsActive(desk.getFloor().getId());
 
         desk.activate();
 
@@ -119,11 +124,7 @@ public class DeskServiceImpl implements DeskService {
     @Override
     @Transactional
     public DeskResponse deactivateDesk(UUID deskId) {
-        Desk desk = ensureDeskExists(deskId);
-
-        if (!desk.isActive()) {
-            throw new ConflictException("Desk is already inactive");
-        }
+        Desk desk = ensureDeskExistsAndIsActive(deskId);
 
         desk.deactivate();
 
@@ -148,19 +149,19 @@ public class DeskServiceImpl implements DeskService {
 
     private void ensureUniqueNumber(String number, UUID floorId, UUID id) {
         if(deskRepository.existsByNumberAndFloorIdAndIdNot(number, floorId, id)) {
-            throw new DuplicateResourceException("Desk with that number already exists on that floor");
+            throw new DuplicateResourceException(DESK_EXISTS_ON_FLOOR);
         }
     }
 
     private void ensureUniqueNumber(String number, UUID floorId) {
         if(deskRepository.existsByNumberAndFloorId(number, floorId)) {
-            throw new DuplicateResourceException("Desk with that number already exists on that floor");
+            throw new DuplicateResourceException(DESK_EXISTS_ON_FLOOR);
         }
     }
 
     private Floor ensureFloorExistsAndIsActive(UUID floorId) {
         Floor floor = floorRepository.findForShareById(floorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Floor with that id does not exist"));
+                .orElseThrow(() -> new ResourceNotFoundException(FLOOR_NOT_FOUND));
         if (!floor.isActive()) {
             throw new ConflictException("Floor is inactive");
         }
@@ -169,7 +170,7 @@ public class DeskServiceImpl implements DeskService {
 
     private Desk ensureDeskExists(UUID id) {
         return deskRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Desk with that id does not exist"));
+                .orElseThrow(() -> new ResourceNotFoundException(DESK_NOT_FOUND));
     }
 
     private void ensurePatchHasChanges(PartialUpdateDeskRequest request) {
@@ -184,5 +185,13 @@ public class DeskServiceImpl implements DeskService {
         }
 
         return ensureFloorExistsAndIsActive(floorId);
+    }
+
+    private Desk ensureDeskExistsAndIsActive(UUID deskId) {
+        Desk desk = ensureDeskExists(deskId);
+        if (!desk.isActive()) {
+            throw new ConflictException("Desk is already inactive");
+        }
+        return desk;
     }
 }

@@ -1,3 +1,19 @@
-# Liquibase master changelog (Spring Boot's default location).
-# Add changesets here, or include files from this directory.
-databaseChangeLog: []
+databaseChangeLog:
+  - include:
+      file: changes/001-create-users-table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-create-roles-table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/003-create-user-roles-table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/004-create-user-credentials-table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/005-create-refresh-tokens-table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/006-seed-roles.yaml
+      relativeToChangelogFile: true

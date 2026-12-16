@@ -17,3 +17,6 @@ databaseChangeLog:
   - include:
       file: changes/006-seed-roles.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/007-users-email-normalized-unique.yaml
+      relativeToChangelogFile: true

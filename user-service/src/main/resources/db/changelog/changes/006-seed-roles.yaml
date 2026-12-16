@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-seed-roles
+      author: WojciechBinkowski
+      changes:
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: role_id
+                  valueComputed: gen_random_uuid()
+              - column:
+                  name: name
+                  value: USER
+              - column:
+                  name: description
+                  value: Regular user who can reserve desks
+              - column:
+                  name: created_at
+                  valueComputed: now()
+              - column:
+                  name: updated_at
+                  valueComputed: now()
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: role_id
+                  valueComputed: gen_random_uuid()
+              - column:
+                  name: name
+                  value: ADMIN
+              - column:
+                  name: description
+                  value: Administrator who manages floors, desks and users
+              - column:
+                  name: created_at
+                  valueComputed: now()
+              - column:
+                  name: updated_at
+                  valueComputed: now()
+      rollback:
+        - delete:
+            tableName: roles
+            where: name IN ('USER', 'ADMIN')

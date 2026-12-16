@@ -21,6 +21,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -63,7 +64,7 @@ public class User extends AuditableEntity{
 
     @Builder
     public User(String email, String firstName, String lastName) {
-        this.email = email;
+        this.email = normalizeEmail(email);
         this.firstName = firstName;
         this.lastName = lastName;
     }
@@ -77,4 +78,8 @@ public class User extends AuditableEntity{
     public void assignRole(Role role) { roles.add(role);}
 
     public void removeRole(Role role) { roles.remove(role);}
+
+    public static String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
 }
